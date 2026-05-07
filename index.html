@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>El Solitario George · WDB/593IA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --g1:#064e47;--g2:#128C7E;--gl:#25D366;
+  --wa-bg:#ECE5DD;--wa-in:#fff;--wa-out:#DCF8C6;
+  --text:#111B21;--mu:#667781;
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:#000;overflow:hidden;}
+
+/* ══════════ SPLASH ══════════ */
+#splash{
+  position:fixed;inset:0;
+  background:linear-gradient(170deg,#043d37 0%,#0a7a6e 50%,#043d37 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:48px 28px;text-align:center;z-index:100;
+  transition:opacity .4s;
+}
+.sp-icon{font-size:64px;margin-bottom:20px;filter:drop-shadow(0 6px 20px rgba(0,0,0,.35));}
+.sp-by{font-size:12px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.4);text-transform:uppercase;margin-bottom:6px;}
+.sp-title{font-size:38px;font-weight:900;color:#fff;letter-spacing:-1px;line-height:1.1;margin-bottom:10px;}
+.sp-sub{font-size:15px;color:rgba(255,255,255,.65);line-height:1.6;max-width:300px;margin:0 auto 32px;}
+.sp-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:40px;}
+.sp-badge{border:1.5px solid rgba(255,255,255,.2);border-radius:50px;padding:7px 18px;font-size:13px;font-weight:500;color:rgba(255,255,255,.8);}
+.sp-badge.hi{background:rgba(37,211,102,.15);border-color:var(--gl);color:var(--gl);font-weight:700;}
+.sp-btn{
+  width:100%;max-width:320px;background:var(--gl);color:#fff;border:none;
+  border-radius:18px;padding:20px;font-size:17px;font-weight:800;cursor:pointer;
+  font-family:inherit;box-shadow:0 8px 40px rgba(37,211,102,.45);
+  transition:transform .15s,box-shadow .15s;
+}
+.sp-btn:hover{transform:translateY(-2px);box-shadow:0 12px 48px rgba(37,211,102,.55);}
+.sp-btn:active{transform:scale(.98);}
+.sp-credits{margin-top:36px;font-size:11px;color:rgba(255,255,255,.25);line-height:1.8;letter-spacing:.5px;}
+.sp-credits strong{color:rgba(255,255,255,.45);}
+
+/* ══════════ DEMO SHELL ══════════ */
+#demo{
+  position:fixed;inset:0;display:none;
+  background:#111;align-items:center;justify-content:center;
+}
+#demo.on{display:flex;}
+
+/* ══════════ TELÉFONO ══════════ */
+.phone{
+  width:320px;height:620px;
+  border-radius:44px;border:2.5px solid #2a2a2a;
+  overflow:hidden;display:flex;flex-direction:column;
+  background:var(--wa-bg);
+  box-shadow:0 0 80px rgba(18,140,126,.25),0 0 0 1px #1a1a1a;
+}
+.wa-bar{background:var(--g2);padding:11px 14px;display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.wa-avi{width:38px;height:38px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;}
+.wa-nm{color:#fff;font-size:14px;font-weight:600;}
+.wa-st{color:rgba(255,255,255,.75);font-size:11px;}
+.wa-bar-back{margin-left:auto;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+.phone-body{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;}
+.wa-chat{
+  flex:1;overflow-y:auto;padding:10px 9px;display:flex;flex-direction:column;gap:5px;
+  background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ccb99a' fill-opacity='0.12'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  scroll-behavior:smooth;
+}
+.wa-chat::-webkit-scrollbar{width:3px;}
+.wa-chat::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:3px;}
+.brow{display:flex;margin-bottom:2px;}
+.brow.in{justify-content:flex-start;}.brow.out{justify-content:flex-end;}
+.bub{max-width:84%;padding:7px 10px 5px;border-radius:8px;font-size:12.5px;line-height:1.45;color:var(--text);}
+.bub.in{background:var(--wa-in);border-top-left-radius:2px;}
+.bub.out{background:var(--wa-out);border-top-right-radius:2px;}
+.bub .sn{font-size:11px;font-weight:600;color:var(--g2);margin-bottom:2px;}
+.bub .tm{font-size:10px;color:var(--mu);float:right;margin-left:8px;margin-top:2px;}
+.bub.out .tm::after{content:" ✓✓";color:#53BDEB;}
+.dsep{text-align:center;margin:4px 0;}
+.dsep span{background:rgba(255,255,255,.65);border-radius:6px;padding:2px 10px;font-size:10px;color:var(--mu);}
+.opts{display:flex;flex-direction:column;gap:4px;margin:2px 0 4px;}
+.opt{background:var(--wa-in);border:1px solid var(--g2);color:var(--g2);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;cursor:pointer;text-align:center;transition:background .15s;font-family:inherit;}
+.opt:hover{background:#e8f5f3;}.opt:disabled{opacity:.45;cursor:default;}
+.ftrig{background:var(--wa-in);border-radius:8px;border-top-left-radius:2px;padding:8px 10px;max-width:84%;}
+.ftrig-lbl{font-size:11px;font-weight:600;color:var(--g2);margin-bottom:5px;}
+.ftrig-btn{width:100%;background:none;border:1px solid var(--g2);color:var(--g2);border-radius:7px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;transition:background .15s;}
+.ftrig-btn:hover{background:#e8f5f3;}
+.wa-foot{background:#f0f2f5;padding:8px 9px;display:flex;align-items:center;gap:7px;flex-shrink:0;border-top:.5px solid #d1d7db;}
+.wa-inp{flex:1;background:#fff;border-radius:20px;padding:8px 13px;font-size:12.5px;color:var(--mu);border:none;}
+.wa-send{width:34px;height:34px;background:var(--g2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.typing{display:flex;align-items:center;gap:3px;padding:8px 11px;background:var(--wa-in);border-radius:8px;border-top-left-radius:2px;width:fit-content;}
+.dot{width:6px;height:6px;background:var(--mu);border-radius:50%;animation:bounce 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-4px);}}
+
+/* ══════════ CATÁLOGO OVERLAY ══════════ */
+.cat-ov{
+  position:absolute;inset:0;background:#fff;
+  display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);
+  z-index:20;overflow:hidden;
+}
+.cat-ov.open{transform:translateY(0);}
+.cat-top{background:#fff;padding:12px 14px 10px;border-bottom:1px solid #ececec;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.cat-back{width:34px;height:34px;border-radius:50%;background:#f5f5f5;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cat-title{flex:1;font-size:17px;font-weight:700;color:#111;text-align:center;}
+.cat-cart-ico{position:relative;width:34px;height:34px;border-radius:50%;background:#f5f5f5;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.cat-badge{position:absolute;top:-2px;right:-2px;width:17px;height:17px;background:#111;border-radius:50%;font-size:9px;font-weight:700;color:#fff;display:none;align-items:center;justify-content:center;}
+.cat-badge.on{display:flex;}
+.cat-search{padding:10px 14px 6px;flex-shrink:0;}
+.cat-sb{background:#f0f0f0;border-radius:12px;padding:9px 13px;display:flex;align-items:center;gap:7px;}
+.cat-sb input{border:none;background:none;font-size:14px;color:#111;outline:none;width:100%;font-family:inherit;}
+.cat-sb input::placeholder{color:#aaa;}
+.cat-list{flex:1;overflow-y:auto;padding-bottom:88px;}
+.cat-list::-webkit-scrollbar{display:none;}
+.cat-sec{padding:12px 14px 5px;font-size:10px;font-weight:700;color:#aaa;letter-spacing:1.5px;text-transform:uppercase;background:#fafafa;border-bottom:1px solid #f0f0f0;}
+.cat-item{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #f0f0f0;}
+.cat-thumb{width:82px;height:82px;border-radius:12px;background:linear-gradient(135deg,#e8f5f3,#c8e6e2);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.cat-info{flex:1;min-width:0;}
+.cat-name{font-size:13px;font-weight:700;color:#111;line-height:1.3;margin-bottom:3px;text-transform:uppercase;letter-spacing:.2px;}
+.cat-desc{font-size:11.5px;color:#888;line-height:1.4;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cat-price{font-size:14px;font-weight:700;color:#111;}
+.cat-add{width:34px;height:34px;border-radius:50%;background:#f0f0f0;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;color:#555;font-weight:300;transition:background .15s,transform .1s;}
+.cat-add:active{transform:scale(.88);}.cat-add.ok{background:var(--gl);color:#fff;}
+.cat-bar{position:absolute;bottom:0;left:0;right:0;padding:10px 14px 16px;background:#fff;border-top:1px solid #f0f0f0;transform:translateY(100%);transition:transform .3s;z-index:5;}
+.cat-bar.on{transform:translateY(0);}
+.cat-bar-btn{width:100%;background:#111;color:#fff;border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:space-between;}
+.cat-bar-btn:hover{background:#222;}
+.cpill{background:rgba(255,255,255,.18);border-radius:7px;padding:2px 8px;font-size:12px;font-weight:600;}
+
+/* ══════════ CARRITO OVERLAY ══════════ */
+.cov{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;z-index:30;}
+.cov.open{display:flex;}
+.cov-top{padding:13px 14px;border-bottom:1px solid #ececec;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.cov-top h2{font-size:17px;font-weight:700;flex:1;color:#111;}
+.cov-items{flex:1;overflow-y:auto;}
+.ci{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid #f5f5f5;}
+.ci-e{font-size:22px;width:44px;height:44px;background:#f5f5f5;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ci-inf{flex:1;}.ci-n{font-size:12.5px;font-weight:600;color:#111;}.ci-p{font-size:11.5px;color:#888;margin-top:2px;}
+.ci-qty{display:flex;align-items:center;gap:7px;}
+.ci-q{width:26px;height:26px;border-radius:50%;background:#f0f0f0;border:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+.ci-n2{font-size:13px;font-weight:600;min-width:18px;text-align:center;color:#111;}
+.cov-tot{padding:14px;border-top:1px solid #ececec;background:#fafafa;}
+.cov-tr{display:flex;justify-content:space-between;font-size:13px;color:#888;margin-bottom:6px;}
+.cov-tt{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#111;margin-top:4px;padding-top:7px;border-top:1px solid #e5e5e5;}
+.cov-foot{padding:10px 14px 16px;background:#fff;flex-shrink:0;}
+.cov-go{width:100%;background:var(--g2);color:#fff;border:none;border-radius:13px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+
+/* ══════════ FLOW OVERLAY ══════════ */
+.fov{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;z-index:40;}
+.fov.open{display:flex;}
+.fh{background:var(--g2);padding:10px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.fh-back{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fh-title{color:#fff;font-size:13px;font-weight:600;flex:1;}
+.fh-step{color:rgba(255,255,255,.8);font-size:11px;}
+.fpbar{height:3px;background:#e8f5f3;flex-shrink:0;}
+.fpbar-i{height:100%;background:var(--gl);transition:width .4s;}
+.fc{flex:1;overflow-y:auto;padding:14px 13px;display:flex;flex-direction:column;gap:12px;}
+.fc::-webkit-scrollbar{width:3px;}.fc::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px;}
+.ff{padding:10px 13px 16px;border-top:.5px solid #e5e5e5;background:#fff;flex-shrink:0;}
+.fsec-t{font-size:14px;font-weight:700;color:var(--text);}
+.fsec-s{font-size:11px;color:var(--mu);margin-top:2px;}
+.flbl{font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.3px;margin-bottom:5px;margin-top:10px;}
+.fsel{width:100%;background:#f5f5f5;border:1.5px solid #e5e5e5;border-radius:10px;padding:11px 12px;font-size:13px;color:var(--text);outline:none;font-family:inherit;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%23888'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+.fsel:focus{border-color:var(--g2);}
+.finp{width:100%;background:#f5f5f5;border:1.5px solid #e5e5e5;border-radius:10px;padding:11px 12px;font-size:13px;color:var(--text);outline:none;font-family:inherit;}
+.finp:focus{border-color:var(--g2);}
+.rg{display:flex;flex-direction:column;gap:6px;}
+.ri{display:flex;align-items:center;gap:9px;background:#f5f5f5;border:1.5px solid #e5e5e5;border-radius:10px;padding:10px 11px;cursor:pointer;transition:border-color .2s,background .2s;font-size:13px;color:var(--text);}
+.ri.sel{border-color:var(--g2);background:#e8f5f3;}
+.rd{width:15px;height:15px;border-radius:50%;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:border-color .2s;}
+.ri.sel .rd{border-color:var(--g2);}
+.rdi{width:8px;height:8px;border-radius:50%;background:var(--g2);opacity:0;transition:opacity .2s;}
+.ri.sel .rdi{opacity:1;}
+.fn-btn{width:100%;background:var(--g2);color:#fff;border:none;border-radius:11px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+.fn-btn:hover{background:var(--g1);}
+.sbox{background:#f5f5f5;border-radius:12px;padding:12px;font-size:12px;color:var(--text);line-height:1.8;}
+.sr{display:flex;justify-content:space-between;padding:2px 0;}
+.stot{font-weight:700;border-top:1px solid #e0e0e0;margin-top:5px;padding-top:6px;}
+.alert{border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;width:100%;}
+.alert.warn{background:#fff8e1;border:1px solid #ffe082;color:#7a6500;}
+.alert.red{background:#fdecea;border:1px solid #f5c1c1;color:#c0392b;}
+.alert.ok{background:#e8f5f3;border:1px solid #a5d6a7;color:#0a5c52;}
+.bank{background:#f5f5f5;border-radius:12px;padding:12px;font-size:12px;color:var(--text);line-height:1.9;}
+.bank-t{font-size:11px;font-weight:700;color:var(--g2);margin-bottom:4px;}
+.sc-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:8px 0;}
+.sc-ico{width:64px;height:64px;border-radius:50%;background:#e8f5f3;display:flex;align-items:center;justify-content:center;}
+.sc-t{font-size:18px;font-weight:800;color:#111;}
+.sc-s{font-size:12px;color:#888;}
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div id="splash">
+  <div class="sp-icon">🐟</div>
+  <div class="sp-by">WDB / 593IA</div>
+  <div class="sp-title">El Solitario George</div>
+  <div class="sp-sub">Demo interactivo del bot de atención con WhatsApp Flows y catálogo digital</div>
+  <div class="sp-badges">
+    <div class="sp-badge">4 flujos</div>
+    <div class="sp-badge hi">⚡ WhatsApp Flows</div>
+    <div class="sp-badge">Jelou + IA</div>
+    <div class="sp-badge">Catálogo digital</div>
+  </div>
+  <button class="sp-btn" onclick="startDemo()">Iniciar demo ▶</button>
+  <div class="sp-credits">
+    <strong>Juan Carlos Páez</strong> · CEO WDB<br>
+    Arquitecto de proyectos sobre tecnología<br>
+    <strong>JELOU</strong> Platform Partner · 593IA
+  </div>
+</div>
+
+<!-- ══ DEMO ══ -->
+<div id="demo">
+  <div class="phone">
+    <div class="wa-bar">
+      <div class="wa-avi">SG</div>
+      <div>
+        <div class="wa-nm">El Solitario George</div>
+        <div class="wa-st">en línea</div>
+      </div>
+      <button class="wa-bar-back" onclick="backSplash()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <div class="phone-body">
+      <div class="wa-chat" id="chatArea"><div class="dsep"><span>Hoy</span></div></div>
+
+      <!-- CATÁLOGO -->
+      <div class="cat-ov" id="catOv">
+        <div class="cat-top">
+          <button class="cat-back" onclick="closeCat()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+          <div class="cat-title">Catálogo</div>
+          <button class="cat-cart-ico" onclick="openCov()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <div class="cat-badge" id="catBadge">0</div>
+          </button>
+        </div>
+        <div class="cat-search"><div class="cat-sb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Buscar" id="catQ" oninput="filterCat()"/></div></div>
+        <div class="cat-list" id="catList"></div>
+        <div class="cat-bar" id="catBar">
+          <button class="cat-bar-btn" onclick="openCov()">
+            <div style="display:flex;align-items:center;gap:8px;"><div class="cpill" id="catPill">0</div><span>Ver carrito</span></div>
+            <span id="catTot">$0.00</span>
+          </button>
+        </div>
+
+        <!-- CARRITO -->
+        <div class="cov" id="covEl">
+          <div class="cov-top">
+            <button class="cat-back" onclick="closeCov()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+            <h2>Tu pedido</h2>
+          </div>
+          <div class="cov-items" id="covItems"></div>
+          <div class="cov-tot" id="covTotEl"></div>
+          <div class="cov-foot"><button class="cov-go" onclick="openFov()">Continuar con el pedido →</button></div>
+        </div>
+
+        <!-- FLOW -->
+        <div class="fov" id="fovEl">
+          <div class="fh">
+            <button class="fh-back" onclick="closeFov()"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+            <div class="fh-title" id="fovTitle">Completar pedido</div>
+            <div class="fh-step" id="fovStep">1 / 3</div>
+          </div>
+          <div class="fpbar"><div class="fpbar-i" id="fovBar" style="width:33%"></div></div>
+          <div class="fc" id="fovCont"></div>
+          <div class="ff" id="fovFoot"></div>
+        </div>
+      </div>
+    </div>
+    <div class="wa-foot">
+      <div class="wa-inp">Escribe un mensaje...</div>
+      <div class="wa-send"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ PRODUCTOS ══
+const PRODS=[
+  {id:1,cat:'Encebollados',e:'🍲',n:'ENCEBOLLADO NORMAL',d:'Caldo de albacora con yuca, cebolla encurtida, tomate y cilantro.',p:3.50,b:''},
+  {id:2,cat:'Encebollados',e:'🐟',n:'ENCEBOLLADO JUMBO',d:'La misma receta en porción extra grande. Para el hambre de verdad.',p:5.00,b:'⭐ Popular'},
+  {id:3,cat:'Encebollados',e:'🔥',n:'ENCEBOLLADO ESPECIAL',d:'Con doble porción de pescado y caldo reforzado.',p:6.50,b:''},
+  {id:4,cat:'Acompañantes',e:'🍞',n:'PAN FRESCO',d:'Pan recién horneado, crujiente por fuera y suave por dentro.',p:0.25,b:''},
+  {id:5,cat:'Acompañantes',e:'🍟',n:'CHIFLES CROCANTES',d:'Tajadas de plátano verde fritas en su punto perfecto.',p:0.50,b:''},
+  {id:6,cat:'Acompañantes',e:'🍋',n:'LIMÓN EXTRA',d:'El toque ácido que despierta todos los sabores.',p:0.10,b:''},
+  {id:7,cat:'Combos',e:'👫',n:'COMBO DÚO',d:'2 encebollados normales + 2 panes frescos.',p:7.50,b:'🔥 Ahorro'},
+  {id:8,cat:'Combos',e:'&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F467;&#x200D;&#x1F466;',n:'COMBO FAMILIAR',d:'4 encebollados normales + 4 panes + 2 chifles.',p:15.00,b:'🔥 Ahorro'},
+  {id:9,cat:'Bebidas',e:'🥤',n:'GASEOSA',d:'Coca-Cola, Sprite o Fanta fría 350ml.',p:1.00,b:''},
+  {id:10,cat:'Bebidas',e:'💧',n:'AGUA SIN GAS',d:'Botella fría 500ml.',p:0.75,b:''},
+];
+
+let cart={}, fStep=0, fData={};
+
+// ══ CATÁLOGO ══
+function openCat(){
+  document.getElementById('catOv').classList.add('open');
+  renderCat(PRODS);
+}
+function closeCat(){
+  document.getElementById('catOv').classList.remove('open');
+  document.querySelectorAll('.opt').forEach(x=>x.disabled=false);
+}
+
+function renderCat(items){
+  let h='',last='';
+  items.forEach(p=>{
+    if(p.cat!==last){h+=`<div class="cat-sec">${p.cat}</div>`;last=p.cat;}
+    const ok=cart[p.id]&&cart[p.id].q>0;
+    h+=`<div class="cat-item">
+      <div class="cat-thumb">${p.e}</div>
+      <div class="cat-info">
+        <div class="cat-name">${p.n}${p.b?` <span style="font-size:10px;color:var(--g2);font-weight:600;text-transform:none;letter-spacing:0;">${p.b}</span>`:''}</div>
+        <div class="cat-desc">${p.d}</div>
+        <div class="cat-price">$${p.p.toFixed(2)}</div>
+      </div>
+      <button class="cat-add ${ok?'ok':''}" id="ca${p.id}" onclick="addCart(${p.id})">
+        ${ok?`<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`:`+`}
+      </button>
+    </div>`;
+  });
+  document.getElementById('catList').innerHTML=h;
+}
+
+function filterCat(){
+  const q=document.getElementById('catQ').value.toLowerCase();
+  renderCat(q?PRODS.filter(p=>p.n.toLowerCase().includes(q)||p.d.toLowerCase().includes(q)):PRODS);
+}
+
+function addCart(id){
+  const p=PRODS.find(x=>x.id===id);
+  if(!cart[id])cart[id]={prod:p,q:0};
+  cart[id].q++;
+  updCart();
+  const b=document.getElementById('ca'+id);
+  if(b){b.classList.add('ok');b.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+}
+
+function xN(){return Object.values(cart).reduce((s,x)=>s+x.q,0);}
+function xT(){return Object.values(cart).reduce((s,x)=>s+x.prod.p*x.q,0);}
+
+function updCart(){
+  const n=xN(),t=xT();
+  const b=document.getElementById('catBadge');
+  b.textContent=n;b.classList.toggle('on',n>0);
+  document.getElementById('catBar').classList.toggle('on',n>0);
+  document.getElementById('catPill').textContent=n;
+  document.getElementById('catTot').textContent='$'+t.toFixed(2);
+}
+
+// ══ CARRITO ══
+function openCov(){renderCov();document.getElementById('covEl').classList.add('open');}
+function closeCov(){document.getElementById('covEl').classList.remove('open');}
+function renderCov(){
+  const items=Object.values(cart);
+  const el=document.getElementById('covItems');
+  if(!items.length){el.innerHTML='<div style="padding:32px;text-align:center;color:#aaa;font-size:13px;">Tu carrito está vacío</div>';
+    document.getElementById('covTotEl').innerHTML='';return;}
+  el.innerHTML=items.map(x=>`<div class="ci">
+    <div class="ci-e">${x.prod.e}</div>
+    <div class="ci-inf"><div class="ci-n">${x.prod.n}</div><div class="ci-p">$${x.prod.p.toFixed(2)} c/u</div></div>
+    <div class="ci-qty"><button class="ci-q" onclick="chgQ(${x.prod.id},-1)">−</button><div class="ci-n2">${x.q}</div><button class="ci-q" onclick="chgQ(${x.prod.id},1)">+</button></div>
+  </div>`).join('');
+  const sub=xT();
+  document.getElementById('covTotEl').innerHTML=`<div class="cov-tr"><span>Subtotal</span><span>$${sub.toFixed(2)}</span></div><div class="cov-tt"><span>Total</span><span>$${sub.toFixed(2)}</span></div>`;
+}
+function chgQ(id,d){
+  if(!cart[id])return;
+  cart[id].q+=d;
+  if(cart[id].q<=0)delete cart[id];
+  updCart();renderCov();renderCat(PRODS);
+}
+
+// ══ FLOW ══
+function openFov(){closeCov();fStep=0;fData={};document.getElementById('fovEl').classList.add('open');renderFov();}
+function closeFov(){document.getElementById('fovEl').classList.remove('open');openCov();}
+
+function pickR(gid,el,key){
+  document.querySelectorAll('#'+gid+' .ri').forEach(i=>i.classList.remove('sel'));
+  el.classList.add('sel');fData[key]=el.dataset.val;
+}
+
+function renderFov(){
+  const fc=document.getElementById('fovCont'),ff=document.getElementById('fovFoot');
+  const total=xT(),count=xN();
+
+  if(fStep===0){
+    document.getElementById('fovBar').style.width='33%';
+    document.getElementById('fovStep').textContent='1 / 3';
+    document.getElementById('fovTitle').textContent='¿Cómo lo recibes?';
+    fData.tipo='local';
+    fc.innerHTML=`<div><div class="fsec-t">¿Cómo quieres recibir tu pedido?</div><div class="fsec-s">Elige la opción que mejor te quede</div></div>
+    <div class="rg" id="tipoG">
+      <div class="ri sel" data-val="local" onclick="pickR('tipoG',this,'tipo')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">🍲 Ordenar en el local</div><div style="font-size:11px;color:#888;margin-top:2px;">Pagas y retiras en caja</div></div></div>
+      <div class="ri" data-val="reserva" onclick="pickR('tipoG',this,'tipo')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">📅 Reserva de mesa</div><div style="font-size:11px;color:#888;margin-top:2px;">Solo con pago anticipado · 10 min garantizados</div></div></div>
+      <div class="ri" data-val="recoger" onclick="pickR('tipoG',this,'tipo')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">🥡 Recoger en local</div><div style="font-size:11px;color:#888;margin-top:2px;">Pre-orden · listo cuando llegues</div></div></div>
+      <div class="ri" data-val="domicilio" onclick="pickR('tipoG',this,'tipo')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">🛵 Servicio a domicilio</div><div style="font-size:11px;color:#888;margin-top:2px;">Envío $1.50 · 25-35 min</div></div></div>
+    </div>`;
+    ff.innerHTML='<button class="fn-btn" onclick="fNext0()">Siguiente →</button>';
+
+  } else if(fStep===1){
+    document.getElementById('fovBar').style.width='66%';
+    document.getElementById('fovStep').textContent='2 / 3';
+    document.getElementById('fovTitle').textContent='Datos y pago';
+    const esDom=fData.tipo==='domicilio',esRes=fData.tipo==='reserva';
+    fData.pay=esRes?'deuna_qr':esDom?'contraentrega':'deuna_qr';
+    const tf=total+(esDom?1.50:0);
+
+    const payO=esRes
+      ?`<div class="ri sel" data-val="deuna_qr" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Deuna! (escanear QR)</div><div style="font-size:11px;color:#888;margin-top:2px;">Escanea el QR en el local · pago inmediato</div></div></div>
+        <div class="ri" data-val="deuna_link" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Deuna! (link de pago)</div><div style="font-size:11px;color:#888;margin-top:2px;">Te enviamos un link por este chat</div></div></div>
+        <div class="ri" data-val="deuna_contacto" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Deuna! (por contacto)</div><div style="font-size:11px;color:#888;margin-top:2px;">Busca El Solitario George en Deuna!</div></div></div>
+        <div class="ri" data-val="transferencia" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Transferencia bancaria</div><div style="font-size:11px;color:#888;margin-top:2px;">A cuenta Banco Pichincha · todos los bancos</div></div></div>`
+      :esDom
+      ?`<div class="ri sel" data-val="contraentrega" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Contra entrega en efectivo</div><div style="font-size:11px;color:#888;margin-top:2px;">Pagas en efectivo al recibir tu pedido</div></div></div>
+        <div class="ri" data-val="deuna" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Deuna! (escanear QR)</div><div style="font-size:11px;color:#888;margin-top:2px;">App Banco Pichincha · escanea el QR del repartidor</div></div></div>
+        <div class="ri" data-val="deuna_link" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Deuna! (link de pago)</div><div style="font-size:11px;color:#888;margin-top:2px;">Te enviamos un link por este chat</div></div></div>
+        <div class="ri" data-val="transferencia" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Transferencia bancaria</div><div style="font-size:11px;color:#888;margin-top:2px;">A cuenta Banco Pichincha · envía comprobante</div></div></div>`
+      :`<div class="ri sel" data-val="deuna_qr" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Deuna! (escanear QR)</div><div style="font-size:11px;color:#888;margin-top:2px;">Escanea el QR en el local · pago inmediato</div></div></div>
+        <div class="ri" data-val="deuna_link" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Deuna! (link de pago)</div><div style="font-size:11px;color:#888;margin-top:2px;">Te enviamos un link por este chat</div></div></div>
+        <div class="ri" data-val="deuna_contacto" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Deuna! (por contacto)</div><div style="font-size:11px;color:#888;margin-top:2px;">Busca El Solitario George en Deuna!</div></div></div>
+        <div class="ri" data-val="transferencia" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Transferencia bancaria</div><div style="font-size:11px;color:#888;margin-top:2px;">A cuenta Banco Pichincha · todos los bancos</div></div></div>
+        <div class="ri" data-val="efectivo" onclick="pickR('payG',this,'pay')"><div class="rd"><div class="rdi"></div></div><div><div style="font-weight:600;">Efectivo en caja</div><div style="font-size:11px;color:#888;margin-top:2px;">Pagas al llegar · antes del despacho</div></div></div>`;
+
+    let ex='';
+    if(fData.tipo==='reserva'||fData.tipo==='recoger'){
+      fData.local='Tungurahua y 4 de Noviembre';fData.hora='08:00 - 08:30';
+      ex+=`<div class="flbl">LOCAL</div><select class="fsel" onchange="fData.local=this.value"><option>Tungurahua y 4 de Noviembre</option><option>Federico Goding y Chambers</option><option>Calle 11 y Azuay</option></select>
+      <div class="flbl">HORA DE LLEGADA</div><select class="fsel" onchange="fData.hora=this.value"><option>08:00 - 08:30</option><option>08:30 - 09:00</option><option>09:00 - 09:30</option><option>09:30 - 10:00</option><option>10:00 - 10:30</option><option>10:30 - 11:00</option></select>`;
+    }
+    if(esDom){
+      fData.sector='Urdesa';
+      ex+=`<div class="flbl">SECTOR</div><select class="fsel" onchange="fData.sector=this.value"><option>Urdesa</option><option>Kennedy</option><option>Samborondón</option><option>Ceibos</option><option>Alborada</option><option>Otro</option></select>
+      <div class="flbl">DIRECCIÓN EXACTA</div><input class="finp" type="text" placeholder="Ej: Av. Las Monjas y 1ra" oninput="fData.dir=this.value"/>`;
+    }
+
+    fc.innerHTML=`<div style="background:#f9f9f9;border-radius:12px;padding:12px;">
+      <div style="font-size:12px;font-weight:700;color:#111;margin-bottom:8px;">Resumen (${count} producto${count!==1?'s':''})</div>
+      ${Object.values(cart).map(x=>`<div style="display:flex;justify-content:space-between;font-size:12px;color:#666;margin-bottom:4px;"><span>${x.prod.e} ${x.prod.n} x${x.q}</span><span>$${(x.prod.p*x.q).toFixed(2)}</span></div>`).join('')}
+      ${esDom?`<div style="display:flex;justify-content:space-between;font-size:12px;color:#666;margin-bottom:4px;"><span>Envío</span><span>$1.50</span></div>`:''}
+      <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#111;margin-top:7px;padding-top:7px;border-top:1px solid #e5e5e5;"><span>Total</span><span>$${tf.toFixed(2)}</span></div>
+    </div>
+    ${ex}
+    <div class="flbl">FORMA DE PAGO</div>
+    <div class="rg" id="payG">${payO}</div>`;
+    ff.innerHTML='<button class="fn-btn" onclick="fNext1()">Confirmar pedido →</button>';
+
+  } else {
+    document.getElementById('fovBar').style.width='100%';
+    document.getElementById('fovStep').textContent='3 / 3';
+    document.getElementById('fovTitle').textContent='¡Pedido enviado!';
+    const esDom=fData.tipo==='domicilio',esRes=fData.tipo==='reserva';
+    const tf=xT()+(esDom?1.50:0);
+    const code='SG-'+Math.floor(Math.random()*9000+1000);
+    const mins=Math.floor(Math.random()*5)+8;
+    const tipos={local:'Ordenar en el local',reserva:'Reserva de mesa',recoger:'Recoger en local',domicilio:'Servicio a domicilio'};
+    const pagos={deuna_qr:'Deuna! QR en local',deuna_link:'Deuna! link de pago',deuna_contacto:'Deuna! por contacto',deuna:'Deuna! QR',transferencia:'Transferencia bancaria',efectivo:'Efectivo en caja',contraentrega:'Contra entrega efectivo'};
+
+    const banner=esRes
+      ?`<div class="alert red">⚠️ Reserva pendiente — se activa al confirmar tu pago. Espera máx: <strong>10 min</strong>.</div>`
+      :fData.tipo==='recoger'?`<div class="alert ok">🥡 Listo en <strong>${mins} min</strong> a partir de tu llegada al local.</div>`
+      :esDom?`<div class="alert ok">🛵 Tu repartidor sale en aprox. <strong>10 min</strong>. Entrega: 25-35 min.</div>`
+      :`<div class="alert ok">🍲 Tiempo estimado en local: <strong>12 min</strong>.</div>`;
+
+    const bank=fData.pay==='transferencia'?`<div class="bank"><div class="bank-t">INSTRUCCIONES DE PAGO</div><b>Deuna! QR:</b> Escanea el QR de El Solitario George en la app Deuna! de Banco Pichincha.<br><b>Deuna! Link:</b> Te enviamos el link por este chat para pagar desde Deuna!.<br><b>Deuna! Contacto:</b> Busca <strong>El Solitario George</strong> en tu app Deuna!.<br><b>Transferencia:</b> Banco Pichincha · Cta <strong>2200123456</strong> · <strong>El Solitario George</strong> · Ref: <strong>${code}</strong><br><br><i style='font-size:11px;color:#888;'>Deuna! funciona sin internet en todo Ecuador · 5.5M usuarios activos</i></div>`:'';
+
+    fc.innerHTML=`<div class="sc-wrap">
+      <div class="sc-ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#128C7E"/><path d="M7 12.5l3.5 3.5 6.5-7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sc-t">Pedido registrado</div>
+      <div class="sc-s">Ref: <strong style="color:#111;">${code}</strong></div>
+      ${banner}
+      <div class="sbox" style="width:100%;text-align:left;">
+        ${Object.values(cart).map(x=>`<div class="sr"><span>${x.prod.e} ${x.prod.n} x${x.q}</span><span>$${(x.prod.p*x.q).toFixed(2)}</span></div>`).join('')}
+        ${esDom?`<div class="sr"><span>Envío</span><span>$1.50</span></div>`:''}
+        <div class="sr stot"><span>Total</span><span>$${tf.toFixed(2)}</span></div>
+        <div class="sr" style="margin-top:4px;"><span>Tipo</span><span>${tipos[fData.tipo]||''}</span></div>
+        <div class="sr"><span>Pago</span><span>${pagos[fData.pay]||''}</span></div>
+        ${fData.local?`<div class="sr"><span>Local</span><span>${fData.local}</span></div>`:''}
+        ${fData.hora?`<div class="sr"><span>Hora</span><span>${fData.hora}</span></div>`:''}
+      </div>
+      ${bank}
+    </div>`;
+    ff.innerHTML='<button class="fn-btn" style="background:#111;" onclick="doneFlow()">Volver al menu principal</button>';
+  }
+}
+
+function fNext0(){const s=document.querySelector('#tipoG .ri.sel');if(s)fData.tipo=s.dataset.val;fStep=1;renderFov();}
+function fNext1(){const s=document.querySelector('#payG .ri.sel');if(s)fData.pay=s.dataset.val;fStep=2;renderFov();}
+async function doneFlow(){
+  cart={};updCart();
+  document.getElementById('fovEl').classList.remove('open');
+  document.getElementById('covEl').classList.remove('open');
+  document.getElementById('catOv').classList.remove('open');
+  renderCat(PRODS);
+  await sleep(600);
+  await postOrderChat();
+}
+
+async function postOrderChat(){
+  const chat=document.getElementById('chatArea');
+  chat.scrollTop=chat.scrollHeight;
+  const tr=document.createElement('div');tr.className='brow in';
+  tr.innerHTML='<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  chat.appendChild(tr);chat.scrollTop=chat.scrollHeight;
+  await sleep(1000);tr.remove();
+  const bub1=mkBub('in','Listo! Tu pedido esta registrado y ya lo estamos preparando.\n\nGracias por elegirnos — eres parte de los que saben lo que es un buen encebollado!','Bot George',mt());
+  bub1.querySelector('.bub>div').innerHTML='<b style="font-size:15px">Listo!</b> Tu pedido est&aacute; registrado y ya lo estamos preparando.<br><br>Gracias por elegirnos &mdash; eres parte de los que saben lo que es un <strong>buen encebollado</strong>!';
+  chat.appendChild(bub1);chat.scrollTop=chat.scrollHeight;
+  await sleep(900);
+  const tr2=document.createElement('div');tr2.className='brow in';
+  tr2.innerHTML='<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  chat.appendChild(tr2);chat.scrollTop=chat.scrollHeight;
+  await sleep(1000);tr2.remove();
+  chat.appendChild(mkBub('in','Hay algo mas en lo que te pueda ayudar?','Bot George',mt()));
+  chat.appendChild(mkOpts(['Ordenar en el local','Reserva','Servicio a domicilio','Recoger en local','Ubicacion y horarios']));
+  chat.appendChild(mkTrig('Ver catalogo y ordenar'));
+  chat.scrollTop=chat.scrollHeight;
+}
+
+// ══ CHAT ══
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function mt(){const n=new Date();return n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');}
+
+function mkBub(type,text,sender,time){
+  const row=document.createElement('div');row.className='brow '+type;
+  const b=document.createElement('div');b.className='bub '+type;
+  if(type==='in'&&sender){const s=document.createElement('div');s.className='sn';s.textContent=sender;b.appendChild(s);}
+  const td=document.createElement('div');
+  td.innerHTML=(text||'').replace(/\n/g,'<br>').replace(/\*(.*?)\*/g,'<strong>$1</strong>');
+  b.appendChild(td);
+  const tm=document.createElement('div');tm.className='tm';tm.textContent=time||mt();b.appendChild(tm);
+  row.appendChild(b);return row;
+}
+
+function mkOpts(items){
+  const w=document.createElement('div');w.className='opts';
+  items.forEach(o=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=()=>{
+      if(o.includes('Ubicación')||o.includes('horarios')||o.includes('Ubicacion')){
+        w.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+        showUbi();
+      } else {
+        openCat();
+      }
+    };
+    w.appendChild(b);
+  });
+  return w;
+}
+
+function mkTrig(label){
+  const d=document.createElement('div');d.className='ftrig';
+  const l=document.createElement('div');l.className='ftrig-lbl';l.textContent='El Solitario George';d.appendChild(l);
+  const b=document.createElement('button');b.className='ftrig-btn';
+  b.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="#128C7E"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> ${label}`;
+  b.onclick=openCat;d.appendChild(b);return d;
+}
+
+async function renderChat(){
+  const chat=document.getElementById('chatArea');
+  chat.innerHTML='<div class="dsep"><span>Hoy</span></div>';
+  const tr=document.createElement('div');tr.className='brow in';
+  tr.innerHTML='<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  chat.appendChild(tr);chat.scrollTop=chat.scrollHeight;
+  await sleep(900);tr.remove();
+  chat.appendChild(mkBub('in','¡Hola! 🌊 Bienvenido a *El Solitario George* — el mejor encebollado del planeta 🐟\n\n¿Cómo te puedo ayudar hoy?','Bot George','08:01'));
+  chat.appendChild(mkOpts(['🍲 Ordenar en el local','📅 Reserva','🛵 Servicio a domicilio','🥡 Recoger en local','📍 Ubicación y horarios']));
+  chat.appendChild(mkTrig('Ver catálogo y ordenar'));
+  chat.scrollTop=chat.scrollHeight;
+}
+
+async function showUbi(){
+  const chat=document.getElementById('chatArea');
+  const tr=document.createElement('div');tr.className='brow in';
+  tr.innerHTML='<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  chat.appendChild(tr);chat.scrollTop=chat.scrollHeight;
+  await sleep(900);tr.remove();
+  chat.appendChild(mkBub('in','📍 *Nuestros locales:*\n\n🏠 Tungurahua y 4 de Noviembre\n🏠 Federico Goding y Chambers\n🏠 Calle 11 y Azuay\n\n⏰ *Horario:* Lunes a domingo desde las *8h00* hasta agotar stock\n\n📞 *Teléfono:* +593 97 889 9620\n\n💡 Llega antes de las 11h00 para asegurar tu encebollado 🐟','Bot George','08:02'));
+  await sleep(700);
+  const tr2=document.createElement('div');tr2.className='brow in';
+  tr2.innerHTML='<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  chat.appendChild(tr2);chat.scrollTop=chat.scrollHeight;
+  await sleep(800);tr2.remove();
+  chat.appendChild(mkBub('in','¿Te puedo ayudar con algo más?','Bot George','08:03'));
+  chat.appendChild(mkOpts(['🍲 Ordenar en el local','📅 Reserva','🛵 Servicio a domicilio','🥡 Recoger en local']));
+  chat.scrollTop=chat.scrollHeight;
+}
+
+// ══ NAV ══
+function startDemo(){
+  document.getElementById('splash').style.opacity='0';
+  setTimeout(()=>{
+    document.getElementById('splash').style.display='none';
+    document.getElementById('demo').classList.add('on');
+    renderChat();
+  },400);
+}
+function backSplash(){
+  document.getElementById('demo').classList.remove('on');
+  const sp=document.getElementById('splash');
+  sp.style.display='flex';sp.style.opacity='1';
+}
+</script>
+</body>
+</html>
